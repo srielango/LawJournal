@@ -1,0 +1,41 @@
+# Law Journal — Tasks & Roadmap
+
+## Milestones
+
+- [x] **Milestone 0: Kickoff & Local Foundation**
+  - [x] Examine reference sites (`lawctopus.com` Call for Papers, `aijfr.com`)
+  - [x] Create persistent project documentation (`GEMINI.md`, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, `TASKS.md`)
+  - [x] Create reusable Antigravity skills (`.agents/skills/*`)
+  - [x] Initialize monorepo (`packages/shared`, `apps/api`, `apps/web`)
+  - [x] Configure local Wrangler D1 database and baseline migration
+  - [x] Verify local health check (`/api/health`), frontend shell, typecheck, tests, and build
+
+- [ ] **Milestone 1: Database Schema, Auth & Author Profiles**
+  - [ ] Implement full Drizzle schema for users, profiles, sessions, articles, revisions, reviews, calls for papers, audit logs, and PDF entitlements
+  - [ ] Implement PBKDF2 auth + session cookies + RBAC middleware
+  - [ ] Author registration, login, and profile management UI & API
+
+- [ ] **Milestone 2: Public Website & Calls for Papers**
+  - [ ] Home page, About & Submission Guidelines, Editorial Policies
+  - [ ] Calls for Papers management (Moderator Admin) & public listing/detail pages
+  - [ ] Public published articles archive & article reading page
+
+- [ ] **Milestone 3: Author Portal & Tiptap Rich-Text Editor**
+  - [ ] Tiptap editor (sections, headings, quotes, citations/references)
+  - [ ] Draft save, co-author management, originality/terms acceptance, preview, submit
+  - [ ] Author dashboard with status tracking and revision resubmission
+
+- [ ] **Milestone 4: Editorial & Double-Blind Review Workflow**
+  - [ ] Moderator dashboard: triage, assign reviewers, publish, reject, request revision
+  - [ ] Reviewer workspace: strictly assigned articles with author identity redacted
+  - [ ] Withdrawal, takedown, retraction, audit log viewer, local email notification adapter
+
+- [ ] **Milestone 5: PDF Publication Template & Entitlement**
+  - [ ] Implement prescribed publication PDF template (pending sample/template from Product Owner)
+  - [ ] Local HTML-to-PDF test harness + manual payment/entitlement workflow
+
+## Known Blockers / Limitations
+
+1. **Reference Site Browser Inspection**: `chrome_devtools` MCP was unavailable in the subagent environment during kickoff, so reference site observations were gathered via web search summaries rather than live DOM/visual inspection.
+2. **PDF Template Pending**: Final PDF layout and typography await the sample PDF / template from the Product Owner.
+3. **Open Requirements**: 5 business rule clarifications listed in `PROJECT.md` await Product Owner confirmation before Milestone 1/3 implementation.

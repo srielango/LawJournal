@@ -1,0 +1,24 @@
+{
+  "name": "@lawjournal/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply lawjournal-local --local"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.4.3",
+    "@lawjournal/shared": "*",
+    "drizzle-orm": "^0.39.3",
+    "hono": "^4.7.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "drizzle-kit": "^0.30.5",
+    "wrangler": "^3.109.2"
+  }
+}

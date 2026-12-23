@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+.tiptap {
+  outline: none;
+}
+
+.tiptap h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiptap blockquote {
+  border-left: 3px solid #1e3a8a;
+  padding-left: 0.875rem;
+  color: #44403c;
+  font-style: italic;
+  margin: 0.75rem 0;
+}
+
+.tiptap p {
+  margin-bottom: 0.625rem;
+}

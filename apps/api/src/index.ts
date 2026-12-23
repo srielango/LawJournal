@@ -1,0 +1,15 @@
+import { D1HealthRepository } from './adapters/d1-health-repository.js';
+import { createApp } from './app.js';
+
+export interface Env {
+  DB: D1Database;
+}
+
+export default {
+  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> | Response {
+    const app = createApp({
+      healthRepo: new D1HealthRepository(env.DB),
+    });
+    return app.fetch(request, env, ctx);
+  },
+};
