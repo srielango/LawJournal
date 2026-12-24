@@ -21,10 +21,13 @@ describe('editorial workflow rules', () => {
     expect(canTransitionArticleStatus('retracted', 'published')).toBe(false);
   });
 
-  it('locks author editing when under active review or published', () => {
+  it('locks author editing when first reviewer is assigned, under active review, or published', () => {
     expect(canAuthorEditArticleStatus('draft')).toBe(true);
     expect(canAuthorEditArticleStatus('submitted')).toBe(true);
+    expect(canAuthorEditArticleStatus('submitted', false)).toBe(true);
+    expect(canAuthorEditArticleStatus('submitted', true)).toBe(false);
     expect(canAuthorEditArticleStatus('revision_requested')).toBe(true);
+    expect(canAuthorEditArticleStatus('revision_requested', true)).toBe(false);
     expect(canAuthorEditArticleStatus('in_progress')).toBe(false);
     expect(canAuthorEditArticleStatus('approved')).toBe(false);
     expect(canAuthorEditArticleStatus('published')).toBe(false);

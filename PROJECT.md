@@ -24,10 +24,12 @@ Draft -> Submitted -> In Progress -> Revision Requested / Approved / Rejected ->
 ```
 
 Key rules:
-- Authors may edit in `Draft` and `Revision Requested` (and in `Submitted` until review begins, subject to Product Owner confirmation on exact lock trigger).
-- Articles in `In Progress` (under active review) cannot be edited by authors.
+- Authors may edit in `Draft`, `Revision Requested`, and `Submitted` **until the first reviewer is assigned**.
+- Once the first reviewer is assigned (or status is `In Progress`), articles are locked from author editing.
 - `Published` articles cannot be directly edited; withdrawal, takedown, and retraction preserve history and audit logs.
 - Reviewers only see articles assigned to them, with author and co-author identities redacted.
+- Co-authors are stored as structured metadata on the article (no registered account required initially; schema supports linking accounts later).
+- Publicly displayed author attribution includes only **name** and **college** (`collegeId`, `mobile`, and `email` remain strictly private).
 
 ## Scope
 
@@ -43,15 +45,18 @@ Key rules:
 - Automated payment gateways.
 - Multi-journal hosting, multilingual UI/publishing, DOI integration, advanced full-text search, native mobile apps, complex multi-reviewer consensus algorithms.
 
+## Confirmed Product Decisions
+
+1. **Edit Cutoff**: Author editing locks as soon as the **first reviewer is assigned** (even if status has not yet moved out of `Submitted`).
+2. **Co-Author Model**: Co-authors are entered as structured metadata on the article (`fullName`, `college`, optional `email`); registered accounts are not required initially (`user_id` remains nullable for future support).
+3. **Public Author Fields**: Only **name** and **college** are displayed publicly on published articles. `collegeId`, `mobile`, and `email` stay strictly private.
+
 ## Open Questions for Product Owner
 
-1. **Edit Cutoff in `Submitted` State**: Should author editing lock immediately when a Moderator moves status to `In Progress`, or when the first Reviewer is assigned?
-2. **Co-Author Model**: Should co-authors be entered as structured metadata on the article (name, college, email), or must co-authors also hold registered accounts?
-3. **Public Author Bio & Citations**: Which author profile fields (e.g., name, college) should appear publicly on published articles, and should college ID / mobile remain strictly private?
-4. **Submission Subject Categories & Citation Style**: What initial list of Indian law subjects/categories and citation format (e.g., Bluebook, OSCOLA, ILI) should be pre-configured?
-5. **PDF Publication Template & Pricing Model**: Please provide the target publication PDF template/sample when ready, and clarify whether PDF download entitlement is per-article (e.g., author copy) or public/paid.
+1. **Submission Subject Categories & Citation Style**: What initial list of Indian law subjects/categories and citation format (e.g., Bluebook, OSCOLA, ILI) should be pre-configured? *(Deferred by PO.)*
+2. **PDF Publication Template & Pricing Model**: Follow a generic pattern for now; target template and pricing model will be supplied later. *(Deferred by PO.)*
 
 ## Current Status
 
-- **Phase**: Milestone 0 Complete → Ready for Milestone 1 (Database Schema, Auth & Author Profiles).
-- **Status**: Documentation, reusable skills, monorepo (`apps/web`, `apps/api`, `packages/shared`), local D1 migrations, and verified local dev/test/build pipeline are in place.
+- **Phase**: Milestone 1 Complete → Ready for Milestone 2 (Public Website & Calls for Papers).
+- **Status**: Full 12-table Drizzle/D1 schema and migration, Web Crypto PBKDF2 auth, revocable HTTP-only sessions, RBAC middleware, and author registration/login/profile API & UI are implemented and verified.

@@ -10,10 +10,10 @@
   - [x] Configure local Wrangler D1 database and baseline migration
   - [x] Verify local health check (`/api/health`), frontend shell, typecheck, tests, and build
 
-- [ ] **Milestone 1: Database Schema, Auth & Author Profiles**
-  - [ ] Implement full Drizzle schema for users, profiles, sessions, articles, revisions, reviews, calls for papers, audit logs, and PDF entitlements
-  - [ ] Implement PBKDF2 auth + session cookies + RBAC middleware
-  - [ ] Author registration, login, and profile management UI & API
+- [x] **Milestone 1: Database Schema, Auth & Author Profiles**
+  - [x] Implement full Drizzle schema for users, profiles, sessions, articles, revisions, reviews, calls for papers, audit logs, and PDF entitlements
+  - [x] Implement PBKDF2 auth + session cookies + RBAC middleware
+  - [x] Author registration, login, and profile management UI & API
 
 - [ ] **Milestone 2: Public Website & Calls for Papers**
   - [ ] Home page, About & Submission Guidelines, Editorial Policies
@@ -38,4 +38,4 @@
 
 1. **Reference Site Browser Inspection**: `chrome_devtools` MCP was unavailable in the subagent environment during kickoff, so reference site observations were gathered via web search summaries rather than live DOM/visual inspection.
 2. **PDF Template Pending**: Final PDF layout and typography await the sample PDF / template from the Product Owner.
-3. **Open Requirements**: 5 business rule clarifications listed in `PROJECT.md` await Product Owner confirmation before Milestone 1/3 implementation.
+3. **Open Requirements**: 3 of 5 Product Owner clarifications are now resolved in `PROJECT.md` (edit lock on first reviewer assignment, structured metadata co-authors, name + college public fields). Subject categories/citation style and final PDF template/pricing remain deferred.

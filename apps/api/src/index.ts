@@ -1,3 +1,4 @@
+import { D1AuthRepository } from './adapters/d1-auth-repository.js';
 import { D1HealthRepository } from './adapters/d1-health-repository.js';
 import { createApp } from './app.js';
 
@@ -9,6 +10,7 @@ export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> | Response {
     const app = createApp({
       healthRepo: new D1HealthRepository(env.DB),
+      authRepo: new D1AuthRepository(env.DB),
     });
     return app.fetch(request, env, ctx);
   },

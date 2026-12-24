@@ -42,16 +42,18 @@ To keep the option of moving to Node.js and another relational database (e.g., P
 3. **Storage-Agnostic Content**: Articles are stored as Tiptap JSON + plain text/metadata so rendering is decoupled from both the web DOM and any specific PDF engine.
 4. **PDF Pipeline**: Services generate a canonical publication HTML payload via a template renderer; locally this can be previewed/printed via headless Chromium, and in production rendered via Cloudflare Browser Rendering.
 
-## Planned Core Domain Model (Milestone 1)
+## Core Domain Model (Implemented in Milestone 1)
 
-- `users` & `author_profiles`: authentication credentials, role (`public`/`author`/`reviewer`/`moderator`/`moderator_admin`/`platform_admin`), college, college ID, mobile, email.
-- `sessions`: revocable session tokens with expiry.
-- `calls_for_papers`: active/archived publication calls, themes, deadlines, guidelines.
-- `articles`: title, abstract, keywords, subject/category, status, originality acceptance, current revision reference, publication metadata.
-- `article_revisions`: immutable or versioned Tiptap JSON content + citations/references snapshots.
-- `article_coauthors`: ordered co-author metadata linked to an article.
-- `review_assignments` & `reviews`: reviewer mapping, blind status, recommendations/comments.
-- `audit_logs`: immutable log of editorial actions, status transitions, takedowns, and entitlement grants.
+All tables are defined in `apps/api/src/db/schema.ts` and migrated via `apps/api/drizzle/0001_glossy_triathlon.sql`:
+
+- `users` & `author_profiles`: authentication credentials (`password_hash`), role, `is_active`, college, private `college_id`, private `mobile`, optional `bio`.
+- `sessions`: revocable HTTP-only session records storing SHA-256 `token_hash` and `expires_at`/`revoked_at`.
+- `calls_for_papers`: active/archived publication calls, JSON themes, guidelines, and submission deadlines.
+- `articles`: title, abstract, JSON keywords, subject category, citation style, workflow status, originality/terms acceptance, and publication timestamps.
+- `article_revisions`: versioned Tiptap ProseMirror JSON content (`content_json`), references text, and word count.
+- `article_coauthors`: ordered co-author metadata with nullable `user_id` (supports both metadata-only and registered co-authors pending PO confirmation).
+- `review_assignments` & `reviews`: reviewer mapping, blind assignment status, recommendation, author-facing and confidential editor comments.
+- `audit_logs`: append-only log of auth events, editorial actions, status transitions, takedowns, and entitlement grants.
 - `pdf_entitlements`: manual payment/entitlement confirmation flags per article/user.
 
 ## Architecture Decision Log
@@ -62,3 +64,4 @@ To keep the option of moving to Node.js and another relational database (e.g., P
 | ADR-002 | Store article body as Tiptap JSON (`content_json`) | Enables structured editing, server-side word count/validation, blind rendering, and clean HTML-to-PDF generation without storing raw HTML blobs alone. |
 | ADR-003 | Local-first adapters for Email (`ConsoleEmailAdapter`) and PDF (`HtmlPreviewPdfAdapter`) | Enables full local development and testing without paid cloud accounts or Resend/Browser Rendering keys. |
 | ADR-004 | Web Crypto PBKDF2 + DB-backed HTTP-only session cookies | Works identically in Cloudflare Workers and Node.js; supports immediate revocation and role changes. |
+| ADR-005 | SHA-256 `token_hash` sessions & PBKDF2-SHA256 at 100,000 iterations | Hashing opaque cookie tokens prevents DB dumps from exposing active sessions; 100k iterations matches Cloudflare Workers Web Crypto limits while remaining strong and portable. |

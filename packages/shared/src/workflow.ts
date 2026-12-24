@@ -57,8 +57,15 @@ export function canTransitionArticleStatus(from: ArticleStatus, to: ArticleStatu
 
 /**
  * Returns true if an author is permitted to modify article content in the given status.
- * Articles under active review (`in_progress`) or finalized/published are locked.
+ * Confirmed PO rule: editing locks as soon as the first reviewer is assigned,
+ * or once the article moves into active review (`in_progress`) / finalized states.
  */
-export function canAuthorEditArticleStatus(status: ArticleStatus): boolean {
+export function canAuthorEditArticleStatus(
+  status: ArticleStatus,
+  hasAssignedReviewer = false,
+): boolean {
+  if (hasAssignedReviewer) {
+    return false;
+  }
   return AUTHOR_EDITABLE_STATUSES.has(status);
 }
