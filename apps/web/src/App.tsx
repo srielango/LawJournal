@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { isPlatformAdmin, type HealthResponse } from '@lawjournal/shared';
 import { AdminUsersView } from './components/AdminUsersView';
 import { PublishedArticlesView } from './components/ArticlesViews';
+import { AuthorPortal } from './components/AuthorPortal';
 import { AuthPanel } from './components/AuthPanel';
 import { AdminCfpPanel, CfpPublicView } from './components/CfpViews';
 import { GuidelinesPoliciesView } from './components/GuidelinesPoliciesView';
@@ -111,7 +112,7 @@ function AppShell() {
               onClick={() => setActiveView('editor')}
               className={navButtonClass('editor')}
             >
-              Editor
+              Author Portal
             </button>
             {user && isPlatformAdmin(user.role) && (
               <button
@@ -200,20 +201,33 @@ function AppShell() {
           </section>
         )}
 
-        {activeView === 'editor' && (
-          <section className="space-y-3">
-            <div>
-              <h1 className="font-serif text-2xl font-bold text-stone-900">
-                Rich-Text Editor Preview (Tiptap)
-              </h1>
-              <p className="text-sm text-stone-600">
-                Baseline editor sandbox. Full article authoring, co-authors, and submission
-                workflows arrive in Milestone 3.
-              </p>
-            </div>
-            <TiptapSandbox />
-          </section>
-        )}
+        {activeView === 'editor' &&
+          (user ? (
+            <AuthorPortal />
+          ) : (
+            <section className="space-y-6">
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-6 text-sm text-blue-950">
+                <p className="font-serif text-lg font-bold">Sign in to use the Author Portal</p>
+                <p className="mt-1 text-xs text-blue-900/80">
+                  Register or sign in to create drafts, manage co-authors, preview, and submit
+                  articles for double-blind review. You can test the rich-text editor below.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveView('account')}
+                  className="mt-4 rounded-lg bg-blue-950 px-4 py-2 text-xs font-medium text-white hover:bg-blue-900"
+                >
+                  Sign In / Register
+                </button>
+              </div>
+              <div className="space-y-2">
+                <h2 className="font-serif text-lg font-semibold text-stone-900">
+                  Rich-Text Editor Preview
+                </h2>
+                <TiptapSandbox />
+              </div>
+            </section>
+          ))}
       </main>
 
       <footer className="border-t border-stone-200 bg-white py-6">

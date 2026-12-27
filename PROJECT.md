@@ -58,5 +58,5 @@ Key rules:
 
 ## Current Status
 
-- **Phase**: Milestone 2 Complete → Ready for Milestone 3 (Author Portal & Tiptap Rich-Text Editor).
-- **Status**: Public website (Home, Guidelines & Policies, Calls for Papers listing/detail, Published Articles archive & safe Tiptap JSON reader), Moderator Admin CFP management, `BOOTSTRAP_ADMIN_EMAIL` bootstrapping, and Admin Users & Roles Management API/UI are implemented and verified. Milestone 2 is committed and pushed to `origin/main` (`f4768da`).
+- **Phase**: Milestone 3 Complete → Ready for Milestone 4 (Editorial & Double-Blind Review Workflow).
+- **Status**: Author Portal dashboard, Tiptap rich-text manuscript editor, structured co-author management, preview, originality/terms submission, revision resubmission, anonymous reviewer feedback display, and server-side edit lock enforcement (on first reviewer assignment) are implemented and verified. Admin Bootstrapping & Users/Roles Management is committed and pushed to `origin/main` (`72d9176`).

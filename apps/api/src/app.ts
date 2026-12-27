@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { DomainError } from './errors.js';
 import { attachSession, type AppEnv } from './middleware/auth.js';
+import type { AuthorArticleRepository } from './ports/author-article-repository.js';
 import type { AuthRepository } from './ports/auth-repository.js';
 import type { CfpRepository } from './ports/cfp-repository.js';
 import type { HealthRepository } from './ports/health-repository.js';
@@ -9,11 +10,13 @@ import type { PublishedArticleRepository } from './ports/published-article-repos
 import { createAdminCfpRoutes } from './routes/admin-cfp.js';
 import { createAdminUsersRoutes } from './routes/admin-users.js';
 import { createPublicArticleRoutes } from './routes/articles.js';
+import { createAuthorArticleRoutes } from './routes/author-articles.js';
 import { createAuthRoutes } from './routes/auth.js';
 import { createPublicCfpRoutes } from './routes/cfp.js';
 import { createHealthRoutes } from './routes/health.js';
 import { createProfileRoutes } from './routes/profile.js';
 import { AdminUserService } from './services/admin-user-service.js';
+import { AuthorArticleService } from './services/author-article-service.js';
 import { AuthService } from './services/auth-service.js';
 import { CfpService } from './services/cfp-service.js';
 import { HealthService } from './services/health-service.js';
@@ -24,6 +27,7 @@ export interface AppDependencies {
   authRepo?: AuthRepository;
   cfpRepo?: CfpRepository;
   publishedArticleRepo?: PublishedArticleRepository;
+  authorArticleRepo?: AuthorArticleRepository;
   authServiceOptions?: {
     sessionTtlSeconds?: number;
     now?: () => Date;
@@ -89,6 +93,16 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
     app.route('/api/auth', createAuthRoutes(authService));
     app.route('/api/profile', createProfileRoutes(authService));
     app.route('/api/admin/users', createAdminUsersRoutes(adminUserService));
+  }
+
+  if (authService && deps.authorArticleRepo) {
+    const authorArticleService = new AuthorArticleService(
+      deps.authorArticleRepo,
+      deps.authServiceOptions?.now,
+    );
+    app.use('/api/author/articles', attachSession(authService));
+    app.use('/api/author/articles/*', attachSession(authService));
+    app.route('/api/author/articles', createAuthorArticleRoutes(authorArticleService));
   }
 
   if (deps.cfpRepo) {

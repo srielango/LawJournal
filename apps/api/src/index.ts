@@ -1,3 +1,4 @@
+import { D1AuthorArticleRepository } from './adapters/d1-author-article-repository.js';
 import { D1AuthRepository } from './adapters/d1-auth-repository.js';
 import { D1CfpRepository } from './adapters/d1-cfp-repository.js';
 import { D1HealthRepository } from './adapters/d1-health-repository.js';
@@ -16,6 +17,7 @@ export default {
       authRepo: new D1AuthRepository(env.DB),
       cfpRepo: new D1CfpRepository(env.DB),
       publishedArticleRepo: new D1PublishedArticleRepository(env.DB),
+      authorArticleRepo: new D1AuthorArticleRepository(env.DB),
       authServiceOptions: {
         bootstrapAdminEmail: env.BOOTSTRAP_ADMIN_EMAIL,
       },

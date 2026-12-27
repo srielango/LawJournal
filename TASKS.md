@@ -21,10 +21,10 @@
   - [x] Calls for Papers management (Moderator Admin) & public listing/detail pages
   - [x] Public published articles archive & article reading page
 
-- [ ] **Milestone 3: Author Portal & Tiptap Rich-Text Editor**
-  - [ ] Tiptap editor (sections, headings, quotes, citations/references)
-  - [ ] Draft save, co-author management, originality/terms acceptance, preview, submit
-  - [ ] Author dashboard with status tracking and revision resubmission
+- [x] **Milestone 3: Author Portal & Tiptap Rich-Text Editor**
+  - [x] Tiptap editor (sections, headings, quotes, citations/references)
+  - [x] Draft save, co-author management, originality/terms acceptance, preview, submit
+  - [x] Author dashboard with status tracking and revision resubmission
 
 - [ ] **Milestone 4: Editorial & Double-Blind Review Workflow**
   - [ ] Moderator dashboard: triage, assign reviewers, publish, reject, request revision

@@ -1,6 +1,8 @@
 import {
   AdminUsersListResponseSchema,
   ApiErrorBodySchema,
+  AuthorArticleDetailResponseSchema,
+  AuthorArticleListResponseSchema,
   AuthMeResponseSchema,
   CfpDetailResponseSchema,
   CfpListResponseSchema,
@@ -11,9 +13,12 @@ import {
   PublishedArticlesListResponseSchema,
   UpdateUserRoleResponseSchema,
   type AdminUsersListResponse,
+  type AuthorArticleDetailResponse,
+  type AuthorArticleListResponse,
   type AuthMeResponse,
   type CfpDetailResponse,
   type CfpListResponse,
+  type CreateAuthorArticleRequest,
   type CreateCfpRequest,
   type HealthResponse,
   type LoginRequest,
@@ -21,6 +26,8 @@ import {
   type PublishedArticleDetailResponse,
   type PublishedArticlesListResponse,
   type RegisterRequest,
+  type SubmitAuthorArticleRequest,
+  type UpdateAuthorArticleRequest,
   type UpdateCfpRequest,
   type UpdateProfileRequest,
   type UpdateUserRoleResponse,
@@ -208,6 +215,58 @@ export const api = {
       `/api/admin/users/${encodeURIComponent(userId)}/role`,
       { method: 'PATCH', body: JSON.stringify({ role }) },
       (data) => UpdateUserRoleResponseSchema.parse(data),
+    );
+  },
+
+  listMyArticles(): Promise<AuthorArticleListResponse> {
+    return requestJson('/api/author/articles', { method: 'GET' }, (data) =>
+      AuthorArticleListResponseSchema.parse(data),
+    );
+  },
+
+  getMyArticle(articleId: string): Promise<AuthorArticleDetailResponse> {
+    return requestJson(
+      `/api/author/articles/${encodeURIComponent(articleId)}`,
+      { method: 'GET' },
+      (data) => AuthorArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  createDraft(input: CreateAuthorArticleRequest): Promise<AuthorArticleDetailResponse> {
+    return requestJson(
+      '/api/author/articles',
+      { method: 'POST', body: JSON.stringify(input) },
+      (data) => AuthorArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  updateDraft(
+    articleId: string,
+    input: UpdateAuthorArticleRequest,
+  ): Promise<AuthorArticleDetailResponse> {
+    return requestJson(
+      `/api/author/articles/${encodeURIComponent(articleId)}`,
+      { method: 'PATCH', body: JSON.stringify(input) },
+      (data) => AuthorArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  submitArticle(
+    articleId: string,
+    input: SubmitAuthorArticleRequest,
+  ): Promise<AuthorArticleDetailResponse> {
+    return requestJson(
+      `/api/author/articles/${encodeURIComponent(articleId)}/submit`,
+      { method: 'POST', body: JSON.stringify(input) },
+      (data) => AuthorArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  withdrawArticle(articleId: string): Promise<AuthorArticleDetailResponse> {
+    return requestJson(
+      `/api/author/articles/${encodeURIComponent(articleId)}/withdraw`,
+      { method: 'POST' },
+      (data) => AuthorArticleDetailResponseSchema.parse(data),
     );
   },
 };
