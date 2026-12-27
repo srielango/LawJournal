@@ -1,5 +1,7 @@
 import { D1AuthRepository } from './adapters/d1-auth-repository.js';
+import { D1CfpRepository } from './adapters/d1-cfp-repository.js';
 import { D1HealthRepository } from './adapters/d1-health-repository.js';
+import { D1PublishedArticleRepository } from './adapters/d1-published-article-repository.js';
 import { createApp } from './app.js';
 
 export interface Env {
@@ -11,6 +13,8 @@ export default {
     const app = createApp({
       healthRepo: new D1HealthRepository(env.DB),
       authRepo: new D1AuthRepository(env.DB),
+      cfpRepo: new D1CfpRepository(env.DB),
+      publishedArticleRepo: new D1PublishedArticleRepository(env.DB),
     });
     return app.fetch(request, env, ctx);
   },

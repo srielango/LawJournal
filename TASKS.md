@@ -15,10 +15,10 @@
   - [x] Implement PBKDF2 auth + session cookies + RBAC middleware
   - [x] Author registration, login, and profile management UI & API
 
-- [ ] **Milestone 2: Public Website & Calls for Papers**
-  - [ ] Home page, About & Submission Guidelines, Editorial Policies
-  - [ ] Calls for Papers management (Moderator Admin) & public listing/detail pages
-  - [ ] Public published articles archive & article reading page
+- [x] **Milestone 2: Public Website & Calls for Papers**
+  - [x] Home page, About & Submission Guidelines, Editorial Policies
+  - [x] Calls for Papers management (Moderator Admin) & public listing/detail pages
+  - [x] Public published articles archive & article reading page
 
 - [ ] **Milestone 3: Author Portal & Tiptap Rich-Text Editor**
   - [ ] Tiptap editor (sections, headings, quotes, citations/references)

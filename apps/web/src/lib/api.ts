@@ -1,14 +1,24 @@
 import {
   ApiErrorBodySchema,
   AuthMeResponseSchema,
+  CfpDetailResponseSchema,
+  CfpListResponseSchema,
   HealthResponseSchema,
   LogoutResponseSchema,
   ProfileResponseSchema,
+  PublishedArticleDetailResponseSchema,
+  PublishedArticlesListResponseSchema,
   type AuthMeResponse,
+  type CfpDetailResponse,
+  type CfpListResponse,
+  type CreateCfpRequest,
   type HealthResponse,
   type LoginRequest,
   type ProfileResponse,
+  type PublishedArticleDetailResponse,
+  type PublishedArticlesListResponse,
   type RegisterRequest,
+  type UpdateCfpRequest,
   type UpdateProfileRequest,
 } from '@lawjournal/shared';
 
@@ -109,6 +119,73 @@ export const api = {
       '/api/profile',
       { method: 'PATCH', body: JSON.stringify(input) },
       (data) => ProfileResponseSchema.parse(data),
+    );
+  },
+
+  listPublicCfps(): Promise<CfpListResponse> {
+    return requestJson('/api/cfp', { method: 'GET' }, (data) =>
+      CfpListResponseSchema.parse(data),
+    );
+  },
+
+  getPublicCfp(slug: string): Promise<CfpDetailResponse> {
+    return requestJson(
+      `/api/cfp/${encodeURIComponent(slug)}`,
+      { method: 'GET' },
+      (data) => CfpDetailResponseSchema.parse(data),
+    );
+  },
+
+  listAdminCfps(): Promise<CfpListResponse> {
+    return requestJson('/api/admin/cfp', { method: 'GET' }, (data) =>
+      CfpListResponseSchema.parse(data),
+    );
+  },
+
+  getAdminCfp(id: string): Promise<CfpDetailResponse> {
+    return requestJson(
+      `/api/admin/cfp/${encodeURIComponent(id)}`,
+      { method: 'GET' },
+      (data) => CfpDetailResponseSchema.parse(data),
+    );
+  },
+
+  createCfp(input: CreateCfpRequest): Promise<CfpDetailResponse> {
+    return requestJson(
+      '/api/admin/cfp',
+      { method: 'POST', body: JSON.stringify(input) },
+      (data) => CfpDetailResponseSchema.parse(data),
+    );
+  },
+
+  updateCfp(id: string, input: UpdateCfpRequest): Promise<CfpDetailResponse> {
+    return requestJson(
+      `/api/admin/cfp/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify(input) },
+      (data) => CfpDetailResponseSchema.parse(data),
+    );
+  },
+
+  listPublishedArticles(params?: {
+    subject?: string;
+    cfpId?: string;
+  }): Promise<PublishedArticlesListResponse> {
+    const query = new URLSearchParams();
+    if (params?.subject) query.set('subject', params.subject);
+    if (params?.cfpId) query.set('cfpId', params.cfpId);
+    const qs = query.toString();
+    return requestJson(
+      `/api/articles${qs ? `?${qs}` : ''}`,
+      { method: 'GET' },
+      (data) => PublishedArticlesListResponseSchema.parse(data),
+    );
+  },
+
+  getPublishedArticle(slug: string): Promise<PublishedArticleDetailResponse> {
+    return requestJson(
+      `/api/articles/${encodeURIComponent(slug)}`,
+      { method: 'GET' },
+      (data) => PublishedArticleDetailResponseSchema.parse(data),
     );
   },
 };

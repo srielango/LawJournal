@@ -3,16 +3,25 @@ import { HTTPException } from 'hono/http-exception';
 import { DomainError } from './errors.js';
 import { attachSession, type AppEnv } from './middleware/auth.js';
 import type { AuthRepository } from './ports/auth-repository.js';
+import type { CfpRepository } from './ports/cfp-repository.js';
 import type { HealthRepository } from './ports/health-repository.js';
+import type { PublishedArticleRepository } from './ports/published-article-repository.js';
+import { createAdminCfpRoutes } from './routes/admin-cfp.js';
+import { createPublicArticleRoutes } from './routes/articles.js';
 import { createAuthRoutes } from './routes/auth.js';
+import { createPublicCfpRoutes } from './routes/cfp.js';
 import { createHealthRoutes } from './routes/health.js';
 import { createProfileRoutes } from './routes/profile.js';
 import { AuthService } from './services/auth-service.js';
+import { CfpService } from './services/cfp-service.js';
 import { HealthService } from './services/health-service.js';
+import { PublishedArticleService } from './services/published-article-service.js';
 
 export interface AppDependencies {
   healthRepo: HealthRepository;
   authRepo?: AuthRepository;
+  cfpRepo?: CfpRepository;
+  publishedArticleRepo?: PublishedArticleRepository;
   authServiceOptions?: {
     sessionTtlSeconds?: number;
     now?: () => Date;
@@ -60,13 +69,32 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
 
   app.route('/api/health', createHealthRoutes(healthService));
 
-  if (deps.authRepo) {
-    const authService = new AuthService(deps.authRepo, deps.authServiceOptions);
+  const authService = deps.authRepo
+    ? new AuthService(deps.authRepo, deps.authServiceOptions)
+    : null;
+
+  if (authService) {
     app.use('/api/auth/*', attachSession(authService));
     app.use('/api/profile', attachSession(authService));
     app.use('/api/profile/*', attachSession(authService));
     app.route('/api/auth', createAuthRoutes(authService));
     app.route('/api/profile', createProfileRoutes(authService));
+  }
+
+  if (deps.cfpRepo) {
+    const cfpService = new CfpService(deps.cfpRepo, deps.authServiceOptions?.now);
+    app.route('/api/cfp', createPublicCfpRoutes(cfpService));
+
+    if (authService) {
+      app.use('/api/admin/cfp', attachSession(authService));
+      app.use('/api/admin/cfp/*', attachSession(authService));
+      app.route('/api/admin/cfp', createAdminCfpRoutes(cfpService));
+    }
+  }
+
+  if (deps.publishedArticleRepo) {
+    const articleService = new PublishedArticleService(deps.publishedArticleRepo);
+    app.route('/api/articles', createPublicArticleRoutes(articleService));
   }
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404));

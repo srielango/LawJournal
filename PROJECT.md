@@ -58,5 +58,5 @@ Key rules:
 
 ## Current Status
 
-- **Phase**: Milestone 1 Complete → Ready for Milestone 2 (Public Website & Calls for Papers).
-- **Status**: Full 12-table Drizzle/D1 schema and migration, Web Crypto PBKDF2 auth, revocable HTTP-only sessions, RBAC middleware, and author registration/login/profile API & UI are implemented and verified.
+- **Phase**: Milestone 2 Complete → Ready for Milestone 3 (Author Portal & Tiptap Rich-Text Editor).
+- **Status**: Public website (Home, Guidelines & Policies, Calls for Papers listing/detail, Published Articles archive & safe Tiptap JSON reader) and Moderator Admin CFP management API/UI are implemented and verified. Milestone 1 is committed and pushed to `origin/main` (`7d37288`).
