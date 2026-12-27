@@ -15,7 +15,7 @@ The data model and architecture allow future expansion to additional academic su
 | **Reviewer / Panel Member** | View only assigned submissions (double-blind: author identity hidden) and submit review feedback/recommendations. |
 | **Moderator** | Triage submissions, assign reviewers, manage editorial status, publish approved articles. |
 | **Moderator Administrator** | All Moderator capabilities plus managing moderators/reviewers and calls for papers. |
-| **Platform Administrator** | Full platform governance, user/role management, takedowns/retractions, and manual PDF entitlement confirmation. |
+| **Admin** (`admin`) | Full platform governance, user/role management (`/api/admin/users`), takedowns/retractions, and manual PDF entitlement confirmation. |
 
 ## Editorial Workflow
 
@@ -59,4 +59,4 @@ Key rules:
 ## Current Status
 
 - **Phase**: Milestone 2 Complete → Ready for Milestone 3 (Author Portal & Tiptap Rich-Text Editor).
-- **Status**: Public website (Home, Guidelines & Policies, Calls for Papers listing/detail, Published Articles archive & safe Tiptap JSON reader) and Moderator Admin CFP management API/UI are implemented and verified. Milestone 1 is committed and pushed to `origin/main` (`7d37288`).
+- **Status**: Public website (Home, Guidelines & Policies, Calls for Papers listing/detail, Published Articles archive & safe Tiptap JSON reader), Moderator Admin CFP management, `BOOTSTRAP_ADMIN_EMAIL` bootstrapping, and Admin Users & Roles Management API/UI are implemented and verified. Milestone 2 is committed and pushed to `origin/main` (`f4768da`).

@@ -67,6 +67,7 @@ export class AuthService {
     private readonly options: {
       sessionTtlSeconds?: number;
       now?: () => Date;
+      bootstrapAdminEmail?: string;
     } = {},
   ) {}
 
@@ -99,12 +100,16 @@ export class AuthService {
       hashSessionToken(sessionToken),
     ]);
 
-    // Self-registration always assigns the `author` role; never trust client role input.
+    // Never trust client role input. Only an exact match against BOOTSTRAP_ADMIN_EMAIL grants `admin`.
+    const normalizedBootstrapEmail = this.options.bootstrapAdminEmail?.trim().toLowerCase();
+    const assignedRole =
+      normalizedBootstrapEmail && normalizedBootstrapEmail === email ? 'admin' : 'author';
+
     const user: UserRecord = {
       id: userId,
       email,
       passwordHash,
-      role: 'author',
+      role: assignedRole,
       isActive: true,
       createdAt: now,
       updatedAt: now,

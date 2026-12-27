@@ -18,6 +18,11 @@ No Cloudflare account, API keys, or paid cloud services are required for local d
    ```powershell
    npm run db:migrate:local
    ```
+3. *(Optional — Bootstrap Admin)* Copy `apps/api/.dev.vars.example` to `apps/api/.dev.vars` (gitignored) and set `BOOTSTRAP_ADMIN_EMAIL` to the email address that should receive the `admin` role upon registration:
+   ```env
+   BOOTSTRAP_ADMIN_EMAIL=admin@example.com
+   ```
+   Do not commit `apps/api/.dev.vars` or real credentials.
 
 ## Running Locally
 

@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
+import type { AdminUserSummary, UserRole } from '@lawjournal/shared';
 import { createApp } from './app.js';
 import { attachSession, requireRoles, type AppEnv } from './middleware/auth.js';
 import type {
@@ -80,6 +81,57 @@ class InMemoryAuthRepository implements AuthRepository {
   async recordAuditLog(input: AuditLogInput): Promise<void> {
     this.auditLogs.push({ ...input });
   }
+
+  async listUsers(filter?: { role?: UserRole }): Promise<AdminUserSummary[]> {
+    return [...this.usersById.values()]
+      .filter((u) => !filter?.role || u.role === filter.role)
+      .map((u) => {
+        const profile = this.profilesByUserId.get(u.id);
+        return {
+          id: u.id,
+          name: profile?.fullName ?? u.email,
+          email: u.email,
+          role: u.role,
+          college: profile?.college ?? '',
+          createdAt: u.createdAt,
+        };
+      });
+  }
+
+  async findAdminUserSummaryById(userId: string): Promise<AdminUserSummary | null> {
+    const u = this.usersById.get(userId);
+    if (!u) return null;
+    const profile = this.profilesByUserId.get(u.id);
+    return {
+      id: u.id,
+      name: profile?.fullName ?? u.email,
+      email: u.email,
+      role: u.role,
+      college: profile?.college ?? '',
+      createdAt: u.createdAt,
+    };
+  }
+
+  async countUsersByRole(role: UserRole): Promise<number> {
+    let count = 0;
+    for (const u of this.usersById.values()) {
+      if (u.role === role) count += 1;
+    }
+    return count;
+  }
+
+  async updateUserRoleWithAudit(
+    userId: string,
+    role: UserRole,
+    updatedAt: string,
+    auditLog: AuditLogInput,
+  ): Promise<void> {
+    const u = this.usersById.get(userId);
+    if (u) {
+      this.usersById.set(userId, { ...u, role, updatedAt });
+    }
+    this.auditLogs.push({ ...auditLog });
+  }
 }
 
 const okHealthRepo: HealthRepository = { ping: async () => true };
@@ -125,7 +177,7 @@ describe('auth and profile API', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         ...sampleRegistration,
-        role: 'platform_admin', // Attempted privilege escalation must be ignored
+        role: 'admin', // Attempted privilege escalation must be ignored
       }),
     });
 
@@ -339,7 +391,7 @@ describe('auth and profile API', () => {
     const authService = new AuthService(authRepo);
     const testApp = new Hono<AppEnv>();
     testApp.use('*', attachSession(authService));
-    testApp.get('/editorial-only', requireRoles('moderator', 'moderator_admin', 'platform_admin'), (c) =>
+    testApp.get('/editorial-only', requireRoles('moderator', 'moderator_admin', 'admin'), (c) =>
       c.json({ ok: true }),
     );
     testApp.onError((err, c) => {

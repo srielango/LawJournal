@@ -14,6 +14,7 @@
   - [x] Implement full Drizzle schema for users, profiles, sessions, articles, revisions, reviews, calls for papers, audit logs, and PDF entitlements
   - [x] Implement PBKDF2 auth + session cookies + RBAC middleware
   - [x] Author registration, login, and profile management UI & API
+  - [x] Bootstrap Admin (`BOOTSTRAP_ADMIN_EMAIL`) and Admin Users & Roles Management API/UI (5-role model, last-admin demotion guard)
 
 - [x] **Milestone 2: Public Website & Calls for Papers**
   - [x] Home page, About & Submission Guidelines, Editorial Policies

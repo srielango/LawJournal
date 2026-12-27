@@ -2,24 +2,27 @@ import { z } from 'zod';
 import { UserRoleSchema, type UserRole } from './workflow.js';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  platform_admin: 'Platform Administrator',
+  admin: 'Admin',
   moderator_admin: 'Moderator Administrator',
   moderator: 'Moderator',
   reviewer: 'Reviewer',
   author: 'Author',
-  public_visitor: 'Public Visitor',
 };
 
 const EDITORIAL_ROLES: ReadonlySet<UserRole> = new Set([
-  'platform_admin',
+  'admin',
   'moderator_admin',
   'moderator',
 ]);
 
 const ADMIN_ROLES: ReadonlySet<UserRole> = new Set([
-  'platform_admin',
+  'admin',
   'moderator_admin',
 ]);
+
+export function isPlatformAdmin(role: UserRole): boolean {
+  return role === 'admin';
+}
 
 export function hasAnyRole(role: UserRole, allowed: readonly UserRole[]): boolean {
   return allowed.includes(role);
@@ -153,3 +156,32 @@ export type ReviewRecommendation = z.infer<typeof ReviewRecommendationSchema>;
 
 export const PdfEntitlementStatusSchema = z.enum(['pending', 'granted', 'revoked']);
 export type PdfEntitlementStatus = z.infer<typeof PdfEntitlementStatusSchema>;
+
+export const AdminUserSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string().email(),
+  role: UserRoleSchema,
+  college: z.string(),
+  createdAt: z.string(),
+});
+
+export type AdminUserSummary = z.infer<typeof AdminUserSummarySchema>;
+
+export const AdminUsersListResponseSchema = z.object({
+  items: z.array(AdminUserSummarySchema),
+});
+
+export type AdminUsersListResponse = z.infer<typeof AdminUsersListResponseSchema>;
+
+export const UpdateUserRoleRequestSchema = z.object({
+  role: UserRoleSchema,
+});
+
+export type UpdateUserRoleRequest = z.infer<typeof UpdateUserRoleRequestSchema>;
+
+export const UpdateUserRoleResponseSchema = z.object({
+  user: AdminUserSummarySchema,
+});
+
+export type UpdateUserRoleResponse = z.infer<typeof UpdateUserRoleResponseSchema>;

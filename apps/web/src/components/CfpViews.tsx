@@ -263,7 +263,7 @@ export function AdminCfpPanel({ onBackToPublic }: AdminCfpPanelProps) {
   if (!user || !isAdminRole(user.role)) {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
-        Only Moderator Administrators and Platform Administrators may manage Calls for Papers.
+        Only Moderator Administrators and Admins may manage Calls for Papers.
       </div>
     );
   }

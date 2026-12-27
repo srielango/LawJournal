@@ -1,4 +1,4 @@
-import type { UserRole } from '@lawjournal/shared';
+import type { AdminUserSummary, UserRole } from '@lawjournal/shared';
 
 export interface UserRecord {
   id: string;
@@ -68,4 +68,13 @@ export interface AuthRepository {
   revokeSessionByTokenHash(tokenHash: string, revokedAt: string): Promise<void>;
   upsertProfile(input: UpdateAuthorProfileInput): Promise<AuthorProfileRecord>;
   recordAuditLog(input: AuditLogInput): Promise<void>;
+  listUsers(filter?: { role?: UserRole }): Promise<AdminUserSummary[]>;
+  findAdminUserSummaryById(userId: string): Promise<AdminUserSummary | null>;
+  countUsersByRole(role: UserRole): Promise<number>;
+  updateUserRoleWithAudit(
+    userId: string,
+    role: UserRole,
+    updatedAt: string,
+    auditLog: AuditLogInput,
+  ): Promise<void>;
 }

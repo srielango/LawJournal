@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type {
+  AdminUserSummary,
   CallForPapersStatus,
   PublishedArticleDetail,
   PublishedArticleSummary,
+  UserRole,
 } from '@lawjournal/shared';
 import { createApp } from './app.js';
 import type {
@@ -86,6 +88,57 @@ class InMemoryAuthRepository implements AuthRepository {
 
   async recordAuditLog(input: AuditLogInput): Promise<void> {
     this.auditLogs.push({ ...input });
+  }
+
+  async listUsers(filter?: { role?: UserRole }): Promise<AdminUserSummary[]> {
+    return [...this.usersById.values()]
+      .filter((u) => !filter?.role || u.role === filter.role)
+      .map((u) => {
+        const profile = this.profilesByUserId.get(u.id);
+        return {
+          id: u.id,
+          name: profile?.fullName ?? u.email,
+          email: u.email,
+          role: u.role,
+          college: profile?.college ?? '',
+          createdAt: u.createdAt,
+        };
+      });
+  }
+
+  async findAdminUserSummaryById(userId: string): Promise<AdminUserSummary | null> {
+    const u = this.usersById.get(userId);
+    if (!u) return null;
+    const profile = this.profilesByUserId.get(u.id);
+    return {
+      id: u.id,
+      name: profile?.fullName ?? u.email,
+      email: u.email,
+      role: u.role,
+      college: profile?.college ?? '',
+      createdAt: u.createdAt,
+    };
+  }
+
+  async countUsersByRole(role: UserRole): Promise<number> {
+    let count = 0;
+    for (const u of this.usersById.values()) {
+      if (u.role === role) count += 1;
+    }
+    return count;
+  }
+
+  async updateUserRoleWithAudit(
+    userId: string,
+    role: UserRole,
+    updatedAt: string,
+    auditLog: AuditLogInput,
+  ): Promise<void> {
+    const u = this.usersById.get(userId);
+    if (u) {
+      this.usersById.set(userId, { ...u, role, updatedAt });
+    }
+    this.auditLogs.push({ ...auditLog });
   }
 }
 
@@ -195,7 +248,7 @@ async function registerUser(
 }
 
 describe('Calls for Papers API (public & admin RBAC)', () => {
-  it('allows only moderator_admin and platform_admin to manage CFPs and hides drafts publicly', async () => {
+  it('allows only moderator_admin and admin to manage CFPs and hides drafts publicly', async () => {
     const authRepo = new InMemoryAuthRepository();
     const cfpRepo = new InMemoryCfpRepository();
     const app = createApp({ healthRepo: okHealthRepo, authRepo, cfpRepo });

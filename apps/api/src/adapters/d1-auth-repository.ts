@@ -1,6 +1,10 @@
-import { eq } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
-import { UserRoleSchema } from '@lawjournal/shared';
+import {
+  UserRoleSchema,
+  type AdminUserSummary,
+  type UserRole,
+} from '@lawjournal/shared';
 import {
   auditLogs,
   authorProfiles,
@@ -17,13 +21,17 @@ import type {
   UserRecord,
 } from '../ports/auth-repository.js';
 
+function parseStoredRole(role: string): UserRole {
+  const roleParsed = UserRoleSchema.safeParse(role);
+  return roleParsed.success ? roleParsed.data : 'author';
+}
+
 function mapUserRow(row: typeof users.$inferSelect): UserRecord {
-  const roleParsed = UserRoleSchema.safeParse(row.role);
   return {
     id: row.id,
     email: row.email,
     passwordHash: row.passwordHash,
-    role: roleParsed.success ? roleParsed.data : 'public_visitor',
+    role: parseStoredRole(row.role),
     isActive: row.isActive,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -213,5 +221,89 @@ export class D1AuthRepository implements AuthRepository {
       metadataJson: input.metadata ?? null,
       createdAt: input.createdAt,
     });
+  }
+
+  async listUsers(filter?: { role?: UserRole }): Promise<AdminUserSummary[]> {
+    const baseQuery = this.orm
+      .select({
+        id: users.id,
+        email: users.email,
+        role: users.role,
+        createdAt: users.createdAt,
+        fullName: authorProfiles.fullName,
+        college: authorProfiles.college,
+      })
+      .from(users)
+      .leftJoin(authorProfiles, eq(users.id, authorProfiles.userId));
+
+    const rows = filter?.role
+      ? await baseQuery.where(eq(users.role, filter.role)).orderBy(desc(users.createdAt))
+      : await baseQuery.orderBy(desc(users.createdAt));
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.fullName ?? row.email,
+      email: row.email,
+      role: parseStoredRole(row.role),
+      college: row.college ?? '',
+      createdAt: row.createdAt,
+    }));
+  }
+
+  async findAdminUserSummaryById(userId: string): Promise<AdminUserSummary | null> {
+    const rows = await this.orm
+      .select({
+        id: users.id,
+        email: users.email,
+        role: users.role,
+        createdAt: users.createdAt,
+        fullName: authorProfiles.fullName,
+        college: authorProfiles.college,
+      })
+      .from(users)
+      .leftJoin(authorProfiles, eq(users.id, authorProfiles.userId))
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    const row = rows[0];
+    if (!row) return null;
+
+    return {
+      id: row.id,
+      name: row.fullName ?? row.email,
+      email: row.email,
+      role: parseStoredRole(row.role),
+      college: row.college ?? '',
+      createdAt: row.createdAt,
+    };
+  }
+
+  async countUsersByRole(role: UserRole): Promise<number> {
+    const rows = await this.orm
+      .select({ count: sql<number>`count(*)` })
+      .from(users)
+      .where(eq(users.role, role));
+    return Number(rows[0]?.count ?? 0);
+  }
+
+  async updateUserRoleWithAudit(
+    userId: string,
+    role: UserRole,
+    updatedAt: string,
+    auditLog: AuditLogInput,
+  ): Promise<void> {
+    await this.orm.batch([
+      this.orm.update(users).set({ role, updatedAt }).where(eq(users.id, userId)),
+      this.orm.insert(auditLogs).values({
+        id: auditLog.id,
+        actorId: auditLog.actorId,
+        actorRole: auditLog.actorRole,
+        action: auditLog.action,
+        entityType: auditLog.entityType,
+        entityId: auditLog.entityId,
+        metadataJson: auditLog.metadata ?? null,
+        createdAt: auditLog.createdAt,
+      }),
+    ]);
   }
 }

@@ -1,12 +1,11 @@
 import { z } from 'zod';
 
 export const UserRoleSchema = z.enum([
-  'platform_admin',
+  'admin',
   'moderator_admin',
   'moderator',
   'reviewer',
   'author',
-  'public_visitor',
 ]);
 
 export type UserRole = z.infer<typeof UserRoleSchema>;

@@ -7,11 +7,13 @@ import type { CfpRepository } from './ports/cfp-repository.js';
 import type { HealthRepository } from './ports/health-repository.js';
 import type { PublishedArticleRepository } from './ports/published-article-repository.js';
 import { createAdminCfpRoutes } from './routes/admin-cfp.js';
+import { createAdminUsersRoutes } from './routes/admin-users.js';
 import { createPublicArticleRoutes } from './routes/articles.js';
 import { createAuthRoutes } from './routes/auth.js';
 import { createPublicCfpRoutes } from './routes/cfp.js';
 import { createHealthRoutes } from './routes/health.js';
 import { createProfileRoutes } from './routes/profile.js';
+import { AdminUserService } from './services/admin-user-service.js';
 import { AuthService } from './services/auth-service.js';
 import { CfpService } from './services/cfp-service.js';
 import { HealthService } from './services/health-service.js';
@@ -25,6 +27,7 @@ export interface AppDependencies {
   authServiceOptions?: {
     sessionTtlSeconds?: number;
     now?: () => Date;
+    bootstrapAdminEmail?: string;
   };
 }
 
@@ -73,12 +76,19 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
     ? new AuthService(deps.authRepo, deps.authServiceOptions)
     : null;
 
-  if (authService) {
+  if (authService && deps.authRepo) {
+    const adminUserService = new AdminUserService(
+      deps.authRepo,
+      deps.authServiceOptions?.now,
+    );
     app.use('/api/auth/*', attachSession(authService));
     app.use('/api/profile', attachSession(authService));
     app.use('/api/profile/*', attachSession(authService));
+    app.use('/api/admin/users', attachSession(authService));
+    app.use('/api/admin/users/*', attachSession(authService));
     app.route('/api/auth', createAuthRoutes(authService));
     app.route('/api/profile', createProfileRoutes(authService));
+    app.route('/api/admin/users', createAdminUsersRoutes(adminUserService));
   }
 
   if (deps.cfpRepo) {

@@ -46,7 +46,7 @@ To keep the option of moving to Node.js and another relational database (e.g., P
 
 All tables are defined in `apps/api/src/db/schema.ts` and migrated via `apps/api/drizzle/0001_glossy_triathlon.sql`:
 
-- `users` & `author_profiles`: authentication credentials (`password_hash`), role, `is_active`, college, private `college_id`, private `mobile`, optional `bio`.
+- `users` & `author_profiles`: authentication credentials (`password_hash`), 5-role model (`admin`/`moderator_admin`/`moderator`/`reviewer`/`author`), `is_active`, college, private `college_id`, private `mobile`, optional `bio`.
 - `sessions`: revocable HTTP-only session records storing SHA-256 `token_hash` and `expires_at`/`revoked_at`.
 - `calls_for_papers`: active/archived publication calls, JSON themes, guidelines, and submission deadlines.
 - `articles`: title, abstract, JSON keywords, subject category, citation style, workflow status, originality/terms acceptance, and publication timestamps.
@@ -65,3 +65,4 @@ All tables are defined in `apps/api/src/db/schema.ts` and migrated via `apps/api
 | ADR-003 | Local-first adapters for Email (`ConsoleEmailAdapter`) and PDF (`HtmlPreviewPdfAdapter`) | Enables full local development and testing without paid cloud accounts or Resend/Browser Rendering keys. |
 | ADR-004 | Web Crypto PBKDF2 + DB-backed HTTP-only session cookies | Works identically in Cloudflare Workers and Node.js; supports immediate revocation and role changes. |
 | ADR-005 | SHA-256 `token_hash` sessions & PBKDF2-SHA256 at 100,000 iterations | Hashing opaque cookie tokens prevents DB dumps from exposing active sessions; 100k iterations matches Cloudflare Workers Web Crypto limits while remaining strong and portable. |
+| ADR-006 | Environment-driven `BOOTSTRAP_ADMIN_EMAIL` & 5-role model (`admin`, `moderator_admin`, `moderator`, `reviewer`, `author`) | Enables zero-secret initial admin creation without hardcoding credentials; last-admin demotion is rejected with `409 Conflict` inside `AdminUserService`. |

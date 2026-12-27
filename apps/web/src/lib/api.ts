@@ -1,4 +1,5 @@
 import {
+  AdminUsersListResponseSchema,
   ApiErrorBodySchema,
   AuthMeResponseSchema,
   CfpDetailResponseSchema,
@@ -8,6 +9,8 @@ import {
   ProfileResponseSchema,
   PublishedArticleDetailResponseSchema,
   PublishedArticlesListResponseSchema,
+  UpdateUserRoleResponseSchema,
+  type AdminUsersListResponse,
   type AuthMeResponse,
   type CfpDetailResponse,
   type CfpListResponse,
@@ -20,6 +23,8 @@ import {
   type RegisterRequest,
   type UpdateCfpRequest,
   type UpdateProfileRequest,
+  type UpdateUserRoleResponse,
+  type UserRole,
 } from '@lawjournal/shared';
 
 export class ApiError extends Error {
@@ -186,6 +191,23 @@ export const api = {
       `/api/articles/${encodeURIComponent(slug)}`,
       { method: 'GET' },
       (data) => PublishedArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  listAdminUsers(role?: UserRole): Promise<AdminUsersListResponse> {
+    const qs = role ? `?role=${encodeURIComponent(role)}` : '';
+    return requestJson(
+      `/api/admin/users${qs}`,
+      { method: 'GET' },
+      (data) => AdminUsersListResponseSchema.parse(data),
+    );
+  },
+
+  updateAdminUserRole(userId: string, role: UserRole): Promise<UpdateUserRoleResponse> {
+    return requestJson(
+      `/api/admin/users/${encodeURIComponent(userId)}/role`,
+      { method: 'PATCH', body: JSON.stringify({ role }) },
+      (data) => UpdateUserRoleResponseSchema.parse(data),
     );
   },
 };

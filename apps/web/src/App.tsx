@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { HealthResponse } from '@lawjournal/shared';
+import { isPlatformAdmin, type HealthResponse } from '@lawjournal/shared';
+import { AdminUsersView } from './components/AdminUsersView';
 import { PublishedArticlesView } from './components/ArticlesViews';
 import { AuthPanel } from './components/AuthPanel';
 import { AdminCfpPanel, CfpPublicView } from './components/CfpViews';
@@ -14,6 +15,7 @@ type ActiveView =
   | 'home'
   | 'cfp'
   | 'admin_cfp'
+  | 'admin_users'
   | 'articles'
   | 'guidelines'
   | 'account'
@@ -111,6 +113,15 @@ function AppShell() {
             >
               Editor
             </button>
+            {user && isPlatformAdmin(user.role) && (
+              <button
+                type="button"
+                onClick={() => setActiveView('admin_users')}
+                className={navButtonClass('admin_users')}
+              >
+                Users &amp; Roles
+              </button>
+            )}
             {loading ? (
               <span className="text-xs text-stone-400">Checking session...</span>
             ) : user ? (
@@ -171,6 +182,8 @@ function AppShell() {
         {activeView === 'admin_cfp' && (
           <AdminCfpPanel onBackToPublic={() => navigateToCfp()} />
         )}
+
+        {activeView === 'admin_users' && <AdminUsersView />}
 
         {activeView === 'articles' && (
           <PublishedArticlesView

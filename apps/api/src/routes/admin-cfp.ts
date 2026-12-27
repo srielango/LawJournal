@@ -11,7 +11,7 @@ import type { CfpService } from '../services/cfp-service.js';
 export function createAdminCfpRoutes(cfpService: CfpService): Hono<AppEnv> {
   const router = new Hono<AppEnv>();
 
-  router.use('*', requireRoles('moderator_admin', 'platform_admin'));
+  router.use('*', requireRoles('moderator_admin', 'admin'));
 
   router.get('/', async (c) => {
     const items = await cfpService.listAllForAdmin();

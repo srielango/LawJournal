@@ -6,6 +6,7 @@ import { createApp } from './app.js';
 
 export interface Env {
   DB: D1Database;
+  BOOTSTRAP_ADMIN_EMAIL?: string;
 }
 
 export default {
@@ -15,6 +16,9 @@ export default {
       authRepo: new D1AuthRepository(env.DB),
       cfpRepo: new D1CfpRepository(env.DB),
       publishedArticleRepo: new D1PublishedArticleRepository(env.DB),
+      authServiceOptions: {
+        bootstrapAdminEmail: env.BOOTSTRAP_ADMIN_EMAIL,
+      },
     });
     return app.fetch(request, env, ctx);
   },
