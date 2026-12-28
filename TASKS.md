@@ -26,10 +26,10 @@
   - [x] Draft save, co-author management, originality/terms acceptance, preview, submit
   - [x] Author dashboard with status tracking and revision resubmission
 
-- [ ] **Milestone 4: Editorial & Double-Blind Review Workflow**
-  - [ ] Moderator dashboard: triage, assign reviewers, publish, reject, request revision
-  - [ ] Reviewer workspace: strictly assigned articles with author identity redacted
-  - [ ] Withdrawal, takedown, retraction, audit log viewer, local email notification adapter
+- [x] **Milestone 4: Editorial & Double-Blind Review Workflow**
+  - [x] Moderator dashboard: triage, assign reviewers, publish, reject, request revision
+  - [x] Reviewer workspace: strictly assigned articles with author identity redacted
+  - [x] Withdrawal, takedown, retraction, audit log viewer, local email notification adapter
 
 - [ ] **Milestone 5: PDF Publication Template & Entitlement**
   - [ ] Implement prescribed publication PDF template (pending sample/template from Product Owner)

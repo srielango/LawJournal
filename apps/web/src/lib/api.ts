@@ -1,18 +1,27 @@
 import {
   AdminUsersListResponseSchema,
   ApiErrorBodySchema,
+  AuditLogsListResponseSchema,
   AuthorArticleDetailResponseSchema,
   AuthorArticleListResponseSchema,
   AuthMeResponseSchema,
   CfpDetailResponseSchema,
   CfpListResponseSchema,
+  EditorialArticleDetailResponseSchema,
+  EditorialArticlesListResponseSchema,
+  EditorialReviewersListResponseSchema,
   HealthResponseSchema,
   LogoutResponseSchema,
   ProfileResponseSchema,
   PublishedArticleDetailResponseSchema,
   PublishedArticlesListResponseSchema,
+  ReviewerAssignmentDetailResponseSchema,
+  ReviewerAssignmentsListResponseSchema,
   UpdateUserRoleResponseSchema,
   type AdminUsersListResponse,
+  type ArticleStatus,
+  type AssignReviewerRequest,
+  type AuditLogEntry,
   type AuthorArticleDetailResponse,
   type AuthorArticleListResponse,
   type AuthMeResponse,
@@ -20,13 +29,20 @@ import {
   type CfpListResponse,
   type CreateAuthorArticleRequest,
   type CreateCfpRequest,
+  type EditorialArticleDetail,
+  type EditorialArticleSummary,
+  type EditorialDecisionRequest,
+  type EditorialReviewerOption,
   type HealthResponse,
   type LoginRequest,
   type ProfileResponse,
   type PublishedArticleDetailResponse,
   type PublishedArticlesListResponse,
   type RegisterRequest,
+  type ReviewerAssignmentDetail,
+  type ReviewerAssignmentSummary,
   type SubmitAuthorArticleRequest,
+  type SubmitReviewRequest,
   type UpdateAuthorArticleRequest,
   type UpdateCfpRequest,
   type UpdateProfileRequest,
@@ -267,6 +283,82 @@ export const api = {
       `/api/author/articles/${encodeURIComponent(articleId)}/withdraw`,
       { method: 'POST' },
       (data) => AuthorArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  listEditorialArticles(status?: ArticleStatus): Promise<{ items: EditorialArticleSummary[] }> {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    return requestJson(`/api/editorial/articles${qs}`, { method: 'GET' }, (data) =>
+      EditorialArticlesListResponseSchema.parse(data),
+    );
+  },
+
+  getEditorialArticle(articleId: string): Promise<{ article: EditorialArticleDetail }> {
+    return requestJson(
+      `/api/editorial/articles/${encodeURIComponent(articleId)}`,
+      { method: 'GET' },
+      (data) => EditorialArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  listEligibleReviewers(): Promise<{ items: EditorialReviewerOption[] }> {
+    return requestJson('/api/editorial/reviewers', { method: 'GET' }, (data) =>
+      EditorialReviewersListResponseSchema.parse(data),
+    );
+  },
+
+  assignReviewer(
+    articleId: string,
+    input: AssignReviewerRequest,
+  ): Promise<{ article: EditorialArticleDetail }> {
+    return requestJson(
+      `/api/editorial/articles/${encodeURIComponent(articleId)}/assignments`,
+      { method: 'POST', body: JSON.stringify(input) },
+      (data) => EditorialArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  applyEditorialDecision(
+    articleId: string,
+    input: EditorialDecisionRequest,
+  ): Promise<{ article: EditorialArticleDetail }> {
+    return requestJson(
+      `/api/editorial/articles/${encodeURIComponent(articleId)}/decision`,
+      { method: 'POST', body: JSON.stringify(input) },
+      (data) => EditorialArticleDetailResponseSchema.parse(data),
+    );
+  },
+
+  listAuditLogs(): Promise<{ items: AuditLogEntry[] }> {
+    return requestJson('/api/editorial/audit-logs', { method: 'GET' }, (data) =>
+      AuditLogsListResponseSchema.parse(data),
+    );
+  },
+
+  listReviewerAssignments(): Promise<{ items: ReviewerAssignmentSummary[] }> {
+    return requestJson('/api/reviewer/assignments', { method: 'GET' }, (data) =>
+      ReviewerAssignmentsListResponseSchema.parse(data),
+    );
+  },
+
+  getReviewerAssignment(
+    assignmentId: string,
+  ): Promise<{ assignment: ReviewerAssignmentDetail }> {
+    return requestJson(
+      `/api/reviewer/assignments/${encodeURIComponent(assignmentId)}`,
+      { method: 'GET' },
+      (data) => ReviewerAssignmentDetailResponseSchema.parse(data),
+    );
+  },
+
+  submitReview(
+    assignmentId: string,
+    input: SubmitReviewRequest,
+  ): Promise<{ assignment: ReviewerAssignmentDetail }> {
+    return requestJson(
+      `/api/reviewer/assignments/${encodeURIComponent(assignmentId)}/review`,
+      { method: 'POST', body: JSON.stringify(input) },
+      (data) => ReviewerAssignmentDetailResponseSchema.parse(data),
     );
   },
 };

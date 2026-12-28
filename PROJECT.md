@@ -58,5 +58,5 @@ Key rules:
 
 ## Current Status
 
-- **Phase**: Milestone 3 Complete → Ready for Milestone 4 (Editorial & Double-Blind Review Workflow).
-- **Status**: Author Portal dashboard, Tiptap rich-text manuscript editor, structured co-author management, preview, originality/terms submission, revision resubmission, anonymous reviewer feedback display, and server-side edit lock enforcement (on first reviewer assignment) are implemented and verified. Admin Bootstrapping & Users/Roles Management is committed and pushed to `origin/main` (`72d9176`).
+- **Phase**: Milestone 4 Complete → Ready for Milestone 5 (PDF Publication Template & Entitlement).
+- **Status**: Editorial dashboard, double-blind reviewer workspace (SQL + service-layer allowlist redaction), withdrawal/takedown/retraction governance, audit log viewer, and local `ConsoleEmailSender` notifications are implemented and verified. Milestone 3 is committed and pushed to `origin/main` (`095b17d`).

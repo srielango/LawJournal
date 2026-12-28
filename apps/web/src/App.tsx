@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
-import { isPlatformAdmin, type HealthResponse } from '@lawjournal/shared';
+import {
+  hasAnyRole,
+  isEditorialRole,
+  isPlatformAdmin,
+  type HealthResponse,
+} from '@lawjournal/shared';
 import { AdminUsersView } from './components/AdminUsersView';
 import { PublishedArticlesView } from './components/ArticlesViews';
 import { AuthorPortal } from './components/AuthorPortal';
 import { AuthPanel } from './components/AuthPanel';
 import { AdminCfpPanel, CfpPublicView } from './components/CfpViews';
+import { EditorialDashboard } from './components/EditorialDashboard';
 import { GuidelinesPoliciesView } from './components/GuidelinesPoliciesView';
 import { HomePage } from './components/HomePage';
 import { ProfileView } from './components/ProfileView';
+import { ReviewerWorkspace } from './components/ReviewerWorkspace';
 import { TiptapSandbox } from './components/TiptapSandbox';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { api } from './lib/api';
@@ -17,6 +24,8 @@ type ActiveView =
   | 'cfp'
   | 'admin_cfp'
   | 'admin_users'
+  | 'editorial'
+  | 'reviewer'
   | 'articles'
   | 'guidelines'
   | 'account'
@@ -114,6 +123,25 @@ function AppShell() {
             >
               Author Portal
             </button>
+            {user &&
+              hasAnyRole(user.role, ['reviewer', 'moderator', 'moderator_admin', 'admin']) && (
+                <button
+                  type="button"
+                  onClick={() => setActiveView('reviewer')}
+                  className={navButtonClass('reviewer')}
+                >
+                  Review Queue
+                </button>
+              )}
+            {user && isEditorialRole(user.role) && (
+              <button
+                type="button"
+                onClick={() => setActiveView('editorial')}
+                className={navButtonClass('editorial')}
+              >
+                Editorial
+              </button>
+            )}
             {user && isPlatformAdmin(user.role) && (
               <button
                 type="button"
@@ -185,6 +213,10 @@ function AppShell() {
         )}
 
         {activeView === 'admin_users' && <AdminUsersView />}
+
+        {activeView === 'editorial' && <EditorialDashboard />}
+
+        {activeView === 'reviewer' && <ReviewerWorkspace />}
 
         {activeView === 'articles' && (
           <PublishedArticlesView

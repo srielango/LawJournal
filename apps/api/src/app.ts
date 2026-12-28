@@ -1,10 +1,13 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { ConsoleEmailSender } from './adapters/console-email-sender.js';
 import { DomainError } from './errors.js';
 import { attachSession, type AppEnv } from './middleware/auth.js';
 import type { AuthorArticleRepository } from './ports/author-article-repository.js';
 import type { AuthRepository } from './ports/auth-repository.js';
 import type { CfpRepository } from './ports/cfp-repository.js';
+import type { EditorialRepository } from './ports/editorial-repository.js';
+import type { EmailSender } from './ports/email-sender.js';
 import type { HealthRepository } from './ports/health-repository.js';
 import type { PublishedArticleRepository } from './ports/published-article-repository.js';
 import { createAdminCfpRoutes } from './routes/admin-cfp.js';
@@ -13,12 +16,15 @@ import { createPublicArticleRoutes } from './routes/articles.js';
 import { createAuthorArticleRoutes } from './routes/author-articles.js';
 import { createAuthRoutes } from './routes/auth.js';
 import { createPublicCfpRoutes } from './routes/cfp.js';
+import { createEditorialRoutes } from './routes/editorial.js';
 import { createHealthRoutes } from './routes/health.js';
 import { createProfileRoutes } from './routes/profile.js';
+import { createReviewerRoutes } from './routes/reviewer.js';
 import { AdminUserService } from './services/admin-user-service.js';
 import { AuthorArticleService } from './services/author-article-service.js';
 import { AuthService } from './services/auth-service.js';
 import { CfpService } from './services/cfp-service.js';
+import { EditorialService } from './services/editorial-service.js';
 import { HealthService } from './services/health-service.js';
 import { PublishedArticleService } from './services/published-article-service.js';
 
@@ -28,6 +34,8 @@ export interface AppDependencies {
   cfpRepo?: CfpRepository;
   publishedArticleRepo?: PublishedArticleRepository;
   authorArticleRepo?: AuthorArticleRepository;
+  editorialRepo?: EditorialRepository;
+  emailSender?: EmailSender;
   authServiceOptions?: {
     sessionTtlSeconds?: number;
     now?: () => Date;
@@ -103,6 +111,21 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
     app.use('/api/author/articles', attachSession(authService));
     app.use('/api/author/articles/*', attachSession(authService));
     app.route('/api/author/articles', createAuthorArticleRoutes(authorArticleService));
+  }
+
+  if (authService && deps.editorialRepo) {
+    const emailSender = deps.emailSender ?? new ConsoleEmailSender();
+    const editorialService = new EditorialService(
+      deps.editorialRepo,
+      emailSender,
+      deps.authServiceOptions?.now,
+    );
+    app.use('/api/editorial', attachSession(authService));
+    app.use('/api/editorial/*', attachSession(authService));
+    app.use('/api/reviewer', attachSession(authService));
+    app.use('/api/reviewer/*', attachSession(authService));
+    app.route('/api/editorial', createEditorialRoutes(editorialService));
+    app.route('/api/reviewer', createReviewerRoutes(editorialService));
   }
 
   if (deps.cfpRepo) {

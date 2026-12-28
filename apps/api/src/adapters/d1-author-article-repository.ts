@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { drizzle } from 'drizzle-orm/d1';
 import {
@@ -80,7 +80,7 @@ export class D1AuthorArticleRepository implements AuthorArticleRepository {
         .where(
           and(
             inArray(reviewAssignments.articleId, articleIds),
-            ne(reviewAssignments.status, 'cancelled'),
+            inArray(reviewAssignments.status, ['assigned', 'in_progress']),
           ),
         ),
     ]);
@@ -157,7 +157,7 @@ export class D1AuthorArticleRepository implements AuthorArticleRepository {
         .where(
           and(
             eq(reviewAssignments.articleId, articleId),
-            ne(reviewAssignments.status, 'cancelled'),
+            inArray(reviewAssignments.status, ['assigned', 'in_progress']),
           ),
         )
         .limit(1),
